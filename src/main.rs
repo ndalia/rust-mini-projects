@@ -1,10 +1,12 @@
 use std::env;
 use sudoku::Sudoku;
 
-fn main() {
-    let args: Vec<String> = env::args().collect();
-    let path = &args[1];
-    let mut b = Sudoku::load(path).unwrap();
-    b.solve();
-    println!("{}", b);
+fn main() -> Result<(), String> {
+    let path = env::args().nth(1).ok_or("Usage: sudoku BOARD_FILE")?;
+    let mut board = Sudoku::load(&path).map_err(|err| format!("Could not load board: {err}"))?;
+    if !board.solve() {
+        return Err("The board has no solution.".into());
+    }
+    println!("{board}");
+    Ok(())
 }

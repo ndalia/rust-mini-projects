@@ -1,7 +1,7 @@
 use std::fmt;
 use std::fs::File;
-use std::io::BufReader;
 use std::io::prelude::*;
+use std::io::BufReader;
 
 /// A struct representing a sudoku board.
 pub struct Sudoku {
@@ -11,40 +11,51 @@ pub struct Sudoku {
 impl Sudoku {
     /// Load a sudoku board from a file
     pub fn load(file: &str) -> std::io::Result<Self> {
-        let mut board = Sudoku {board: [[0; 9]; 9]};
-        let f = File::open(file)?;
-        let reader = BufReader::new(f);
-        let mut i = 0;
-        for line in reader.lines() {
-            let mut j = 0;
-            let real_line = line?;
-            for c in real_line.chars() {
-                if c == ' ' {
-                    board.board[i][j] = 0;
-                } else {
-                    let val = c as u8 - '0' as u8;
-                    board.board[i][j] = val;
-                }
-                j += 1;
+        use std::io::{Error, ErrorKind};
+
+        let input = BufReader::new(File::open(file)?);
+        let mut sudoku = Sudoku { board: [[0; 9]; 9] };
+        for (row, line) in input.lines().enumerate() {
+            let line = line?;
+            if row >= 9 || line.len() > 9 {
+                return Err(Error::new(
+                    ErrorKind::InvalidData,
+                    "Board must fit in 9 × 9",
+                ));
             }
-            i += 1;
+            for (col, byte) in line.bytes().enumerate() {
+                match byte {
+                    b' ' | b'0' => {}
+                    b'1'..=b'9' if sudoku.get_possible(row, col).contains(&(byte - b'0')) => {
+                        sudoku.board[row][col] = byte - b'0';
+                    }
+                    _ => {
+                        return Err(Error::new(
+                            ErrorKind::InvalidData,
+                            "Invalid or conflicting clue",
+                        ))
+                    }
+                }
+            }
         }
-        Ok(board)
+        Ok(sudoku)
     }
 
-    /// Solve the sudoku board (in-place)
-    pub fn solve(&mut self) { 
-        self.solve_helper();
+    /// Solve the puzzle in place and report whether a solution exists.
+    pub fn solve(&mut self) -> bool {
+        self.solve_helper()
     }
 
     /// Returns the possible values that are valid at a certain row and col
     fn get_possible(&self, i: usize, j: usize) -> Vec<u8> {
         let mut possible = vec![];
-        for x in 1 ..= 9 {
+        for x in 1..=9 {
             let mut contains = false;
-            for idx in 0 .. 9 {
-                if self.board[idx][j] == x || self.board[i][idx] == x || 
-                   self.board[i/3 * 3 + idx / 3][j/3 * 3 + idx % 3] == x{
+            for idx in 0..9 {
+                if self.board[idx][j] == x
+                    || self.board[i][idx] == x
+                    || self.board[i / 3 * 3 + idx / 3][j / 3 * 3 + idx % 3] == x
+                {
                     contains = true;
                 }
             }
@@ -56,33 +67,34 @@ impl Sudoku {
     }
 
     /// Helper for the solve function
-    fn solve_helper(&mut self) -> bool{
-        let mut r = 10;
-        let mut c = 10;
-        for i in 0 .. 9 {
-            for j in 0 .. 9 {
-                if self.board[i][j] == 0 {
-                    r = i;
-                    c = j;
+    fn solve_helper(&mut self) -> bool {
+        let mut next: Option<(usize, usize, Vec<u8>)> = None;
+        for row in 0..9 {
+            for col in 0..9 {
+                if self.board[row][col] != 0 {
+                    continue;
+                }
+                let possible = self.get_possible(row, col);
+                if possible.is_empty() {
+                    return false;
+                }
+                if next
+                    .as_ref()
+                    .map_or(true, |(_, _, best)| possible.len() < best.len())
+                {
+                    next = Some((row, col, possible));
                 }
             }
         }
-        if r == 10 {
-            return true;
-        }
-        let possible = self.get_possible(r, c);
-        if possible.len() == 0 {
-            return false;
-        }
-        for val in possible.iter() {
-            self.board[r][c] = *val;
-            let success = self.solve_helper();
-            if success {
+        let Some((row, col, possible)) = next else { return true };
+        for digit in possible {
+            self.board[row][col] = digit;
+            if self.solve_helper() {
                 return true;
             }
         }
-        self.board[r][c] = 0;
-        return false;
+        self.board[row][col] = 0;
+        false
     }
 }
 
