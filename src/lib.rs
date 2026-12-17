@@ -11,9 +11,12 @@ pub struct Sudoku {
 impl Sudoku {
     /// Load a sudoku board from a file
     pub fn load(file: &str) -> std::io::Result<Self> {
-        use std::io::{Error, ErrorKind};
+        Self::read(BufReader::new(File::open(file)?))
+    }
 
-        let input = BufReader::new(File::open(file)?);
+    /// Read a board from any buffered input, including the browser grid.
+    pub fn read(input: impl BufRead) -> std::io::Result<Self> {
+        use std::io::{Error, ErrorKind};
         let mut sudoku = Sudoku { board: [[0; 9]; 9] };
         for (row, line) in input.lines().enumerate() {
             let line = line?;
@@ -44,6 +47,11 @@ impl Sudoku {
     /// Solve the puzzle in place and report whether a solution exists.
     pub fn solve(&mut self) -> bool {
         self.solve_helper()
+    }
+
+    /// Access one row of the board for display.
+    pub fn row(&self, row: usize) -> &[u8; 9] {
+        &self.board[row]
     }
 
     /// Returns the possible values that are valid at a certain row and col

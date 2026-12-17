@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rust Sudoku Solver</title>
+<link rel="stylesheet" href="style.css">
+<script src="sudoku.js" defer></script>
+</head>
+<body>
+<main>
+  <h1>Rust Sudoku Solver</h1>
+  <p>Load a sample or enter your own clues using digits 1–9. Leave unknown cells blank.</p>
+  <div class="controls">
+    <label for="sample">Sample puzzle</label>
+    <select id="sample">
+      <option value="easy1">Easy 1</option><option value="easy2">Easy 2</option>
+      <option value="easy3">Easy 3</option><option value="easy4">Easy 4</option>
+      <option value="hard1">Hard 1</option><option value="hard2">Hard 2</option>
+    </select>
+    <button id="load">Load sample</button>
+  </div>
+  <form id="puzzle">
+    <table id="board" aria-label="9 by 9 Sudoku board"></table>
+    <div class="controls">
+      <button id="solve" type="submit">Solve puzzle</button>
+      <button id="clear" type="button">Clear board</button>
+    </div>
+  </form>
+  <p id="status" role="status"></p>
+  <p><a href="https://github.com/ndalia/rust-mini-projects">Source and coursework notes</a></p>
+</main>
+</body>
+</html>
