@@ -1,0 +1,16 @@
+body { margin: 0; background: #f5f4ec; color: #232d3d; font: 1rem/1.55 system-ui, sans-serif; }
+main { width: min(100% - 2rem, 34rem); margin: 2rem auto; }
+h1 { line-height: 1.1; }
+.controls { display: flex; align-items: center; gap: .55rem; flex-wrap: wrap; margin: .85rem 0; }
+button, select { font: inherit; padding: .45rem .7rem; }
+button { cursor: pointer; }
+#solve { background: #244c79; color: white; border: 1px solid #244c79; border-radius: .35rem; }
+table { border-collapse: collapse; width: min(100%, 450px); table-layout: fixed; border: 3px solid #232d3d; }
+td { padding: 0; border: 1px solid #9da5b2; }
+td:nth-child(3n) { border-right: 3px solid #232d3d; }
+tr:nth-child(3n) td { border-bottom: 3px solid #232d3d; }
+td input { box-sizing: border-box; width: 100%; aspect-ratio: 1; border: 0; padding: 0; text-align: center; font: 1.125rem system-ui, sans-serif; color: inherit; background: white; border-radius: 0; }
+td input.clue { background: #e6eaf0; font-weight: 700; }
+td input.solution { color: #1757a4; }
+td input:focus-visible { outline: 3px solid #1757a4; outline-offset: -3px; }
+a { color: #174d85; }
